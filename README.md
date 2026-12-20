@@ -133,6 +133,31 @@ The server starts at `http://localhost:4000` (or your configured PORT). In inter
 npm test
 ```
 
+## Dashboard assets and CSP
+
+The dashboard serves pinned Vue 3.5.44 and Tailwind CSS 2.2.19 files from an
+explicit same-origin asset allowlist. `public/dashboard.js` uses Vue render
+functions instead of runtime template compilation, so the existing Helmet CSP
+needs no inline-script or eval exceptions. There is no frontend build step or
+CDN request. Refresh, retained checkpoint status and export behavior are unchanged.
+
+Both MIT licenses and exact file hashes, official package/tarball provenance and
+upgrade notes live in `public/vendor/`. Vendor updates are deliberate: verify the
+replacement package/file hashes and notices, keep the scripts external and the
+render function explicit, then rerun the code and browser checks under unchanged
+CSP. Do not replace the pinned files with a moving CDN URL or reintroduce templates.
+
+With the existing runtime dependencies available, run:
+
+```bash
+node --test tests/checkpoint.node.mjs tests/dashboard.node.mjs tests/csp.node.mjs tests/assets.node.mjs
+```
+
+The CSP tests use real vendored Vue with string code generation disabled; asset
+checks exercise actual Express in memory, including rejected private paths.
+They do not replace browser checks for keyboard/focus, status announcements and
+rendering under the response headers.
+
 ## API Endpoints
 
 ### GET `/`
@@ -262,3 +287,17 @@ This is a personal project exploring AI-generated future scenarios. It's been a 
 ## License
 
 MIT
+
+
+## Local progress and interruption recovery
+
+The local app checkpoints structured scenarios after each completed item in `.local/scenario-state.json`. `SCENARIO_STATE_FILE` may select a different path (relative paths resolve from this checkout). Recovery uses only Node built-ins, with no database or provider request.
+
+After a restart, saved items remain available at `/api/scenarios`. Status identifies interrupted generation. In-flight provider requests have an unknown outcome and are never retried automatically. Download `/api/scenarios/export` to retain a portable JSON copy before deliberately starting a new generation, which replaces the dashboard's current batch. Completed Markdown reports still use their existing export path.
+
+Malformed/unsupported progress, concurrent changes or a failed save refuse replacement and report a storage error. Keep the file intact and resolve the error before restarting. Remove a `.lock` left by a terminated process only after confirming no other app instance is running. This is not an exactly-once provider receipt system or automatic paid-request resume.
+
+`npm run test:checkpoint` runs offline regressions using temporary synthetic files, no API key, browser or server.
+
+
+The dashboard reads generation status alongside retained scenarios and shows interrupted/storage errors. **Refresh saved progress** is a read-only action; it never starts or retries generation. **Download structured checkpoint** preserves partial/error/interruption status and completed items. An empty, loaded dashboard says no saved scenarios rather than waiting forever. The dependency-free checkpoint command also checks this dashboard request/error logic in a VM; it does not substitute for an actual Vue/browser acceptance pass.
