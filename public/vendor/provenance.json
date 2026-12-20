@@ -1,0 +1,49 @@
+{
+  "policy": "Exact verified snapshots, no build transformation. Both licenses retained. Upgrades require explicit version/hash review and CSP regression/browser checks; no moving CDN references.",
+  "assets": [
+    {
+      "file": "vue-3.5.44.global.prod.js",
+      "sha256": "e0a2a0866a8de8887542e24f3c218aad3d907b88f30966068792ba992296dc9f",
+      "bytes": 170605,
+      "package": "vue",
+      "version": "3.5.44",
+      "license": "MIT",
+      "official_tarball": "https://registry.npmjs.org/vue/-/vue-3.5.44.tgz",
+      "tarball_integrity": "sha512-dvvmaOCG7lAMkJTPqPwWeGMsPS6DIsFsfZDUgBp9V6mHf9b3+/wyVwYR4Es+WV6uJC0FKRxp81Obcq0ZwUcGFQ==",
+      "tarball_sha256": "33cd651dcae080f76c110bdb035faf9e0bab35f44cd4bd9cf8cf40ae7ed97256"
+    },
+    {
+      "file": "vue-3.5.44.LICENSE.txt",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091,
+      "package": "vue",
+      "version": "3.5.44",
+      "license": "MIT",
+      "official_tarball": "https://registry.npmjs.org/vue/-/vue-3.5.44.tgz",
+      "tarball_integrity": "sha512-dvvmaOCG7lAMkJTPqPwWeGMsPS6DIsFsfZDUgBp9V6mHf9b3+/wyVwYR4Es+WV6uJC0FKRxp81Obcq0ZwUcGFQ==",
+      "tarball_sha256": "33cd651dcae080f76c110bdb035faf9e0bab35f44cd4bd9cf8cf40ae7ed97256"
+    },
+    {
+      "file": "tailwind-2.2.19.min.css",
+      "sha256": "b6ad97402eddb903e7a5d7a73ee47a679204efbdda4521a391cbad9df509b932",
+      "bytes": 2934019,
+      "package": "tailwindcss",
+      "version": "2.2.19",
+      "license": "MIT",
+      "official_tarball": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-2.2.19.tgz",
+      "tarball_integrity": "sha512-6Ui7JSVtXadtTUo2NtkBBacobzWiQYVjYW0ZnKaP9S1ZCKQ0w7KVNz+YSDI/j7O7KCMHbOkz94ZMQhbT9pOqjw==",
+      "tarball_sha256": "2a0fbe1dec8d0f7bbacfc56235bdb88b3c9c450ff692eb8ee33a5eff6187f57a"
+    },
+    {
+      "file": "tailwind-2.2.19.LICENSE.txt",
+      "sha256": "9e3e31668eee20e6583fa578f3b3cea76a94dbd80bf93043f98c123136b25907",
+      "bytes": 1140,
+      "package": "tailwindcss",
+      "version": "2.2.19",
+      "license": "MIT",
+      "official_tarball": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-2.2.19.tgz",
+      "tarball_integrity": "sha512-6Ui7JSVtXadtTUo2NtkBBacobzWiQYVjYW0ZnKaP9S1ZCKQ0w7KVNz+YSDI/j7O7KCMHbOkz94ZMQhbT9pOqjw==",
+      "tarball_sha256": "2a0fbe1dec8d0f7bbacfc56235bdb88b3c9c450ff692eb8ee33a5eff6187f57a"
+    }
+  ]
+}
