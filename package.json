@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node index.js",
     "demo": "DEMO_MODE=true node index.js",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:checkpoint": "node --test tests/checkpoint.node.mjs tests/dashboard.node.mjs"
   },
   "keywords": [],
   "author": "",

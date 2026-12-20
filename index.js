@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import express from 'express';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -36,7 +37,11 @@ const app = express();
 const port = process.env.PORT || DEFAULT_PORT;
 
 // Encapsulated state management
-const scenarioManager = new ScenarioManager();
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const stateFile = process.env.SCENARIO_STATE_FILE
+  ? path.resolve(projectRoot, process.env.SCENARIO_STATE_FILE)
+  : process.env.NODE_ENV === 'test' ? null : path.join(projectRoot, '.local', 'scenario-state.json');
+const scenarioManager = new ScenarioManager({ stateFile });
 
 // Graceful shutdown controller for demo mode
 let demoAbortController = null;
@@ -83,14 +88,23 @@ app.get('/api/scenarios', (req, res) => {
 });
 
 // Status endpoint for monitoring generation progress
+app.get('/api/scenarios/export', (req, res) => {
+  res.attachment('scenarios.json');
+  res.json(scenarioManager.exportCheckpoint());
+});
+
 app.get('/api/status', (req, res) => {
   res.json(scenarioManager.getStatus());
 });
 
 app.post('/api/generate', authenticate, async (req, res) => {
   // Single source of truth for generation state
-  if (!scenarioManager.tryStartGeneration()) {
-    return res.status(429).json({ error: 'Generation already in progress' });
+  try {
+    if (!scenarioManager.tryStartGeneration()) {
+      return res.status(429).json({ error: 'Generation already in progress' });
+    }
+  } catch (error) {
+    return res.status(503).json({ error: error.message });
   }
 
   const { topic } = req.body;
@@ -129,8 +143,19 @@ app.post('/api/generate', authenticate, async (req, res) => {
   res.json({ message: 'Scenario generation started', status: 'processing' });
 });
 
+// Only these public dashboard assets are served; the repository is never a static root.
+const dashboardAssets = new Map([
+  ['/assets/dashboard.js', path.join(projectRoot, 'public', 'dashboard.js')],
+  ['/assets/vendor/vue-3.5.44.global.prod.js', path.join(projectRoot, 'public', 'vendor', 'vue-3.5.44.global.prod.js')],
+  ['/assets/vendor/tailwind-2.2.19.min.css', path.join(projectRoot, 'public', 'vendor', 'tailwind-2.2.19.min.css')],
+  ['/assets/vendor/vue-3.5.44.LICENSE.txt', path.join(projectRoot, 'public', 'vendor', 'vue-3.5.44.LICENSE.txt')],
+  ['/assets/vendor/tailwind-2.2.19.LICENSE.txt', path.join(projectRoot, 'public', 'vendor', 'tailwind-2.2.19.LICENSE.txt')],
+]);
+for (const [url, file] of dashboardAssets) {
+  app.get(url, (req, res) => res.sendFile(file));
+}
 app.get('/', (req, res) => {
-  res.sendFile(path.join(path.resolve(), 'index.html'));
+  res.sendFile(path.join(projectRoot, 'index.html'));
 });
 
 // Global Error Handler
@@ -229,7 +254,8 @@ Each scenario object should include:
       console.log('Scenario:', scenario);
 
       // Array to store data for items within the current scenario
-      const scenarioItemsData = [];
+      const scenarioIndex = scenarioManager.getScenarios().length;
+      scenarioManager.addScenario({ scenario, items: [] });
 
       // Process each item (step) within the scenario
       for (const item of scenario.items) {
@@ -267,7 +293,7 @@ Each scenario object should include:
         console.log('    Innovation:', innovation);
 
         // Add the data for the current item to the scenarioItemsData array
-        scenarioItemsData.push({
+        scenarioManager.appendItem(scenarioIndex, {
           item,
           eta,
           analogy,
@@ -277,8 +303,7 @@ Each scenario object should include:
         });
       }
 
-      // Add the scenario and its items data to the scenarios
-      scenarioManager.addScenario({ scenario, items: scenarioItemsData });
+      // Each completed item has already been saved to the local checkpoint.
     }
 
     let finalMarkdownContent = ''; // Initialize the final Markdown content

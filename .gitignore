@@ -3,3 +3,6 @@ node_modules
 outputs.json
 logs
 .DS_Store
+
+# Private local structured generation progress
+/.local/
